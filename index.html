@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeckForge – Configuratie</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Syne:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07080f;
+  --s1: #0d1018;
+  --s2: #131926;
+  --s3: #1a2235;
+  --border: #1e2a42;
+  --border2: #2a3a58;
+  --acc: #00d4ff;
+  --acc2: #7c3aed;
+  --green: #00e887;
+  --red: #ff3b5c;
+  --yellow: #ffd24d;
+  --text: #e2e8f8;
+  --muted: #4a5878;
+  --muted2: #7a8aaa;
+  --glow-acc: rgba(0,212,255,0.15);
+  --glow-acc2: rgba(124,58,237,0.15);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+html { scroll-behavior: smooth; }
+ 
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+ 
+/* Background grid */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none; z-index: 0;
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 80% -10%, rgba(0,212,255,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 10% 90%, rgba(124,58,237,0.08) 0%, transparent 60%);
+  pointer-events: none; z-index: 0;
+}
+ 
+/* ── TOPBAR ── */
+header {
+  position: sticky; top: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px;
+  height: 64px;
+  background: rgba(7,8,15,0.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+ 
+.logo { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+.logo-mark {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--acc), var(--acc2));
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 20px rgba(0,212,255,0.3), 0 0 40px rgba(0,212,255,0.1);
+  flex-shrink: 0;
+}
+.logo-mark svg { width: 22px; height: 22px; }
+.logo-text-wrap { display: flex; flex-direction: column; }
+.logo-name {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900; font-size: 1.1rem;
+  letter-spacing: .06em;
+  background: linear-gradient(90deg, var(--acc), var(--acc2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  line-height: 1;
+}
+.logo-sub { font-size: .62rem; color: var(--muted2); letter-spacing: .15em; text-transform: uppercase; margin-top: 3px; }
+ 
+.header-controls { display: flex; align-items: center; gap: 10px; }
+ 
+/* Language */
+.lang-wrap { position: relative; }
+.lang-btn {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--s2); border: 1px solid var(--border2);
+  color: var(--muted2); padding: 7px 13px; border-radius: 8px;
+  font-family: 'Syne', sans-serif; font-size: .82rem;
+  cursor: pointer; transition: all .2s; white-space: nowrap;
+}
+.lang-btn:hover { border-color: var(--acc); color: var(--text); }
+.lang-flag { font-size: 1rem; }
+.lang-dropdown {
+  display: none; position: absolute; right: 0; top: calc(100% + 8px);
+  background: var(--s2); border: 1px solid var(--border2);
+  border-radius: 12px; overflow: hidden; min-width: 160px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.6); z-index: 300;
+}
+.lang-dropdown.open { display: block; animation: popIn .15s ease; }
+@keyframes popIn { from { opacity:0; transform: translateY(-8px) scale(.97); } to { opacity:1; transform: none; } }
+.lang-option {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 16px; cursor: pointer; font-size: .88rem;
+  transition: background .15s;
+}
+.lang-option:hover { background: rgba(0,212,255,0.07); }
+.lang-option.active { color: var(--acc); }
+ 
+/* Serial connect */
+.serial-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: transparent; border: 1px solid var(--border2);
+  color: var(--muted2); padding: 7px 16px; border-radius: 8px;
+  font-family: 'Orbitron', sans-serif; font-size: .72rem;
+  letter-spacing: .07em; cursor: pointer;
+  transition: all .2s; white-space: nowrap;
+}
+.serial-btn:hover { border-color: var(--acc); color: var(--acc); box-shadow: 0 0 12px var(--glow-acc); }
+.serial-btn.connected {
+  border-color: var(--green); color: var(--green);
+  box-shadow: 0 0 12px rgba(0,232,135,0.2);
+  background: rgba(0,232,135,0.05);
+}
+.serial-btn.connecting { opacity: .6; cursor: default; pointer-events: none; }
+.pulse-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green);
+  animation: blink 1.4s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+ 
+/* ── STATUS STRIP ── */
+.status-strip {
+  height: 0; overflow: hidden; opacity: 0;
+  transition: height .3s, opacity .3s;
+  background: rgba(0,232,135,0.04);
+  border-bottom: 1px solid rgba(0,232,135,0.12);
+  display: flex; align-items: center; gap: 24px;
+  padding: 0 32px; font-size: .78rem; color: var(--muted2);
+  position: relative; z-index: 1;
+}
+.status-strip.visible { height: 38px; opacity: 1; }
+.status-chip {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--s2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 3px 10px; font-size: .74rem;
+}
+.status-chip.bat-low { border-color: var(--red); color: var(--red); }
+.status-chip.bat-full { border-color: var(--green); color: var(--green); }
+.status-chip.bat-ok { border-color: var(--acc); color: var(--acc); }
+.status-log {
+  margin-left: auto; font-size: .7rem; color: var(--muted);
+  font-family: 'Orbitron', sans-serif; letter-spacing: .06em;
+}
+ 
+/* ── MAIN ── */
+main {
+  position: relative; z-index: 1;
+  max-width: 1080px; margin: 0 auto;
+  padding: 36px 32px 80px;
+}
+ 
+.section-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 20px; margin-top: 36px;
+}
+.section-header:first-child { margin-top: 0; }
+.section-num {
+  font-family: 'Orbitron', sans-serif; font-size: .65rem;
+  font-weight: 700; color: var(--acc);
+  background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.2);
+  border-radius: 6px; padding: 3px 8px; letter-spacing: .12em;
+}
+.section-title {
+  font-family: 'Orbitron', sans-serif; font-size: .72rem;
+  font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--muted2);
+}
+.section-line { flex: 1; height: 1px; background: var(--border); }
+ 
+/* ── CARD ── */
+.card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 16px; overflow: hidden;
+  transition: border-color .2s, box-shadow .2s;
+}
+.card:hover { border-color: var(--border2); }
+.card.highlight { border-color: rgba(0,212,255,0.3); box-shadow: 0 0 24px var(--glow-acc); }
+.card.pressed { border-color: var(--red); box-shadow: 0 0 24px rgba(255,59,92,0.2); background: rgba(255,59,92,0.04); }
+ 
+/* ── KNOBS GRID ── */
+.knobs-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+ 
+.knob-card {
+  background: var(--s1); border: 1px solid var(--border);
+  border-radius: 16px; padding: 24px 18px 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  transition: all .2s; cursor: default;
+}
+.knob-card:hover { border-color: var(--border2); box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+.knob-card.active { border-color: rgba(0,212,255,0.4); box-shadow: 0 0 28px var(--glow-acc); }
+ 
+.knob-label {
+  font-family: 'Orbitron', sans-serif; font-size: .6rem;
+  letter-spacing: .18em; color: var(--muted); text-transform: uppercase;
+  align-self: flex-start;
+}
+ 
+.knob-ring-wrap { position: relative; width: 88px; height: 88px; }
+.knob-ring-svg { position: absolute; inset: 0; }
+.knob-body {
+  position: absolute; inset: 14px;
+  border-radius: 50%; background: var(--s2);
+  border: 2px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; cursor: grab;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+  transition: background .2s;
+  user-select: none;
+}
+.knob-body:active { cursor: grabbing; }
+.knob-body:hover { background: var(--s3); }
+ 
+.knob-pct {
+  font-family: 'Orbitron', sans-serif; font-size: .85rem; font-weight: 700;
+  color: var(--acc); letter-spacing: .04em;
+}
+ 
+.knob-select {
+  width: 100%;
+  background: var(--s2); border: 1px solid var(--border2);
+  color: var(--text); padding: 9px 32px 9px 12px;
+  border-radius: 9px; font-family: 'Syne', sans-serif; font-size: .83rem;
+  cursor: pointer; outline: none; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234a5878' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 11px center;
+  transition: border-color .2s;
+}
+.knob-select:hover, .knob-select:focus { border-color: var(--acc); }
+.knob-select option { background: var(--s2); }
+ 
+/* ── TOUCH BUTTONS GRID ── */
+.touch-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+ 
+.touch-card {
+  background: var(--s1); border: 1px solid var(--border);
+  border-radius: 16px; padding: 24px 18px 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  transition: all .2s; cursor: pointer; user-select: none;
+}
+.touch-card:hover { border-color: var(--border2); box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+.touch-card.pressed {
+  border-color: var(--red); box-shadow: 0 0 28px rgba(255,59,92,0.25);
+  background: rgba(255,59,92,0.05); transform: scale(.98);
+}
+ 
+.touch-icon-wrap {
+  width: 60px; height: 60px; border-radius: 14px;
+  background: var(--s2); border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem; transition: all .2s;
+}
+.touch-card.pressed .touch-icon-wrap {
+  background: rgba(255,59,92,0.1); border-color: var(--red);
+}
+ 
+.touch-select {
+  width: 100%;
+  background: var(--s2); border: 1px solid var(--border2);
+  color: var(--text); padding: 9px 32px 9px 12px;
+  border-radius: 9px; font-family: 'Syne', sans-serif; font-size: .83rem;
+  cursor: pointer; outline: none; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234a5878' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 11px center;
+  transition: border-color .2s;
+}
+.touch-select:hover, .touch-select:focus { border-color: var(--acc); }
+.touch-select option { background: var(--s2); }
+ 
+.url-field {
+  width: 100%; display: none;
+}
+.url-field.visible { display: block; }
+.url-input {
+  width: 100%; background: var(--s2); border: 1px solid var(--border2);
+  color: var(--text); padding: 8px 12px; border-radius: 8px;
+  font-family: 'Syne', sans-serif; font-size: .8rem; outline: none;
+  transition: border-color .2s;
+}
+.url-input:focus { border-color: var(--acc); }
+.url-input::placeholder { color: var(--muted); }
+ 
+/* hotkey field */
+.hotkey-field { width: 100%; display: none; }
+.hotkey-field.visible { display: flex; gap: 6px; flex-wrap: wrap; }
+.hotkey-tag {
+  background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.3);
+  border-radius: 6px; padding: 3px 10px; font-size: .75rem;
+  font-family: 'Orbitron', sans-serif; color: var(--acc); letter-spacing: .05em;
+  cursor: pointer;
+}
+.hotkey-tag:hover { background: rgba(0,212,255,0.2); }
+.hotkey-tag.selected { background: rgba(0,212,255,0.25); border-color: var(--acc); }
+.hotkey-input {
+  flex: 1; min-width: 100px;
+  background: var(--s2); border: 1px solid var(--border2);
+  color: var(--text); padding: 6px 10px; border-radius: 8px;
+  font-family: 'Syne', sans-serif; font-size: .8rem; outline: none;
+}
+.hotkey-input:focus { border-color: var(--acc); }
+ 
+/* ── BOTTOM ROW ── */
+.bottom-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 0; }
+ 
+/* Color picker */
+.color-card {
+  background: var(--s1); border: 1px solid var(--border);
+  border-radius: 16px; padding: 22px;
+}
+.color-row { display: flex; align-items: center; gap: 20px; }
+.wheel-wrap { position: relative; flex-shrink: 0; }
+#colorWheel { border-radius: 50%; cursor: crosshair; display: block; }
+.wheel-cursor {
+  position: absolute; width: 12px; height: 12px;
+  border-radius: 50%; border: 2px solid #fff;
+  box-shadow: 0 0 6px rgba(0,0,0,0.8);
+  pointer-events: none; transform: translate(-50%,-50%);
+  transition: left .05s, top .05s;
+}
+.color-right { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.color-swatch {
+  height: 56px; border-radius: 11px; border: 1px solid var(--border2);
+  transition: background .15s;
+}
+.color-hex-row { display: flex; gap: 8px; align-items: center; }
+.color-hex {
+  flex: 1; font-family: 'Orbitron', sans-serif; font-size: .82rem;
+  color: var(--acc); background: var(--s2); border: 1px solid var(--border2);
+  border-radius: 8px; padding: 8px 12px; text-align: center;
+  letter-spacing: .06em;
+}
+.brightness-row { display: flex; align-items: center; gap: 10px; font-size: .76rem; color: var(--muted2); }
+.brightness-slider {
+  flex: 1; -webkit-appearance: none; appearance: none;
+  height: 4px; border-radius: 2px; outline: none; cursor: pointer;
+  background: linear-gradient(90deg, #000, var(--acc));
+}
+.brightness-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--acc); box-shadow: 0 0 8px rgba(0,212,255,0.5); cursor: pointer;
+}
+.send-btn {
+  background: linear-gradient(135deg, var(--acc), var(--acc2));
+  border: none; color: #fff; padding: 10px 18px;
+  border-radius: 9px; font-family: 'Orbitron', sans-serif;
+  font-size: .72rem; letter-spacing: .08em; cursor: pointer;
+  transition: opacity .2s, box-shadow .2s;
+  box-shadow: 0 0 16px rgba(0,212,255,0.2);
+}
+.send-btn:hover { opacity: .88; box-shadow: 0 0 24px rgba(0,212,255,0.4); }
+ 
+/* LED strip */
+.led-preview-strip { display: flex; gap: 5px; margin-top: 14px; }
+.led-px {
+  flex: 1; height: 10px; border-radius: 5px;
+  transition: background .3s, box-shadow .3s;
+}
+ 
+/* OLED */
+.oled-card {
+  background: var(--s1); border: 1px solid var(--border);
+  border-radius: 16px; padding: 22px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.oled-screen-wrap {
+  display: flex; justify-content: center;
+}
+.oled-frame {
+  background: #060a0f; border-radius: 8px;
+  border: 2px solid #1a2535;
+  box-shadow: 0 0 0 4px #0a0f1a, 0 8px 32px rgba(0,0,0,0.7);
+  overflow: hidden; display: inline-block;
+}
+#oledCanvas { display: block; image-rendering: pixelated; }
+.oled-meta {
+  display: flex; gap: 16px; flex-wrap: wrap; font-size: .74rem; color: var(--muted2);
+}
+.oled-meta span strong { color: var(--text); }
+ 
+/* ── SEND CONFIG ── */
+.send-config-wrap { margin-top: 28px; display: flex; justify-content: center; }
+.send-config-btn {
+  background: linear-gradient(135deg, var(--acc), var(--acc2));
+  border: none; color: #fff;
+  padding: 14px 40px; border-radius: 12px;
+  font-family: 'Orbitron', sans-serif; font-size: .82rem;
+  font-weight: 700; letter-spacing: .1em; cursor: pointer;
+  transition: all .2s;
+  box-shadow: 0 0 28px rgba(0,212,255,0.25);
+  display: flex; align-items: center; gap: 10px;
+}
+.send-config-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 36px rgba(0,212,255,0.4); }
+.send-config-btn:active { transform: none; }
+.send-config-btn:disabled { opacity: .4; cursor: default; transform: none; }
+ 
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 28px; right: 28px; z-index: 999;
+  background: var(--s2); border: 1px solid var(--border2);
+  border-radius: 12px; padding: 13px 20px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+  font-size: .86rem; max-width: 340px;
+  transform: translateY(80px); opacity: 0;
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1), opacity .3s;
+  pointer-events: none;
+}
+.toast.show { transform: none; opacity: 1; }
+.toast.success { border-color: var(--green); }
+.toast.error { border-color: var(--red); }
+.toast.info { border-color: var(--acc); }
+ 
+@media (max-width: 680px) {
+  header { padding: 0 16px; }
+  main { padding: 24px 16px 60px; }
+  .knobs-grid, .touch-grid { grid-template-columns: 1fr; }
+  .bottom-row { grid-template-columns: 1fr; }
+  .color-row { flex-direction: column; }
+}
+ 
+/* Spinner */
+.spin { display: inline-block; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+ 
+<!-- ── TOPBAR ── -->
+<header>
+  <a class="logo" href="#">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+        <rect x="3" y="5" width="18" height="13" rx="3"/>
+        <circle cx="8" cy="11.5" r="1.8" fill="#fff" stroke="none"/>
+        <circle cx="12" cy="11.5" r="1.8" fill="#fff" stroke="none"/>
+        <circle cx="16" cy="11.5" r="1.8" fill="#fff" stroke="none"/>
+        <path d="M8 18v1M12 18v1M16 18v1"/>
+      </svg>
+    </div>
+    <div class="logo-text-wrap">
+      <span class="logo-name">DeckForge</span>
+      <span class="logo-sub">ESP32-S3 Stream Controller</span>
+    </div>
+  </a>
+ 
+  <div class="header-controls">
+    <!-- Language picker -->
+    <div class="lang-wrap">
+      <button class="lang-btn" onclick="toggleLangMenu()">
+        <span class="lang-flag" id="langFlag">🇧🇪</span>
+        <span id="langCode">NL</span>
+        <svg width="10" height="6" viewBox="0 0 10 6"><path d="M1 1l4 3.5L9 1" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>
+      </button>
+      <div class="lang-dropdown" id="langMenu">
+        <div class="lang-option active" onclick="setLang('nl')">🇧🇪&nbsp; Nederlands</div>
+        <div class="lang-option" onclick="setLang('fr')">🇫🇷&nbsp; Français</div>
+        <div class="lang-option" onclick="setLang('en')">🇬🇧&nbsp; English</div>
+        <div class="lang-option" onclick="setLang('de')">🇩🇪&nbsp; Deutsch</div>
+      </div>
+    </div>
+ 
+    <!-- Serial connect -->
+    <button class="serial-btn" id="serialBtn" onclick="handleSerial()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="10" rx="3"/><path d="M6 11h.01M10 11h.01M14 11h.01M18 11h.01M12 17v3M8 20h8"/></svg>
+      <span id="serialBtnText">USB Verbinden</span>
+    </button>
+  </div>
+</header>
+ 
+<!-- ── STATUS STRIP ── -->
+<div class="status-strip" id="statusStrip">
+  <div class="pulse-dot"></div>
+  <span id="statusDevice" style="font-size:.78rem;">DeckForge verbonden</span>
+  <div class="status-chip bat-ok" id="batChip">🔋 <span id="batPct">—</span>%</div>
+  <div class="status-chip" id="timeChip">🕐 <span id="timeVal">--:--</span></div>
+  <div class="status-log" id="lastLog">—</div>
+</div>
+ 
+<!-- ── MAIN ── -->
+<main>
+ 
+  <!-- KNOBS -->
+  <div class="section-header">
+    <div class="section-num">01</div>
+    <div class="section-title" id="sec_knobs">Draaiknoppen — Potentiometers</div>
+    <div class="section-line"></div>
+  </div>
+  <div class="knobs-grid" id="knobsGrid"></div>
+ 
+  <!-- TOUCH BUTTONS -->
+  <div class="section-header" style="margin-top:28px;">
+    <div class="section-num">02</div>
+    <div class="section-title" id="sec_btns">Aanraaktoetsen — TTP223</div>
+    <div class="section-line"></div>
+  </div>
+  <div class="touch-grid" id="touchGrid"></div>
+ 
+  <!-- BOTTOM ROW -->
+  <div class="section-header" style="margin-top:28px;">
+    <div class="section-num">03</div>
+    <div class="section-title" id="sec_led">LED Strip & OLED</div>
+    <div class="section-line"></div>
+  </div>
+  <div class="bottom-row">
+    <!-- COLOR PICKER -->
+    <div class="color-card">
+      <div class="color-row">
+        <div class="wheel-wrap">
+          <canvas id="colorWheel" width="150" height="150"></canvas>
+          <div class="wheel-cursor" id="wheelCursor" style="left:75px;top:75px;"></div>
+        </div>
+        <div class="color-right">
+          <div class="color-swatch" id="colorSwatch" style="background:#00d4ff"></div>
+          <div class="color-hex-row">
+            <div class="color-hex" id="colorHex">#00D4FF</div>
+          </div>
+          <div class="brightness-row">
+            <span>🔆</span>
+            <input type="range" class="brightness-slider" id="brightnessSlider" min="0" max="255" value="180" oninput="updateBrightness(this.value)">
+            <span id="brightnessVal">180</span>
+          </div>
+          <button class="send-btn" onclick="sendLedColor()" id="sendColorBtn">💡 <span data-key="send_color">Stuur kleur</span></button>
+        </div>
+      </div>
+      <div id="ledStripPreview" class="led-preview-strip"></div>
+    </div>
+ 
+    <!-- OLED PREVIEW -->
+    <div class="oled-card">
+      <div class="oled-screen-wrap">
+        <div class="oled-frame">
+          <canvas id="oledCanvas" width="256" height="128"></canvas>
+        </div>
+      </div>
+      <div class="oled-meta">
+        <span data-key="oled_time">⏱ Tijd:</span> <strong id="oledTimeDisplay">--:--</strong> &nbsp;
+        <span data-key="oled_bat">🔋 Batterij:</span> <strong id="oledBatDisplay">--%</strong>
+      </div>
+      <div style="font-size:.7rem;color:var(--muted);" data-key="oled_hint">↑ Live preview van het OLED scherm op je ESP32</div>
+    </div>
+  </div>
+ 
+  <!-- SEND CONFIG -->
+  <div class="send-config-wrap">
+    <button class="send-config-btn" id="sendConfigBtn" onclick="sendFullConfig()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M22 2L11 13"/><path d="M22 2L15 22 11 13 2 9l20-7z"/></svg>
+      <span data-key="send_config">Configuratie Opslaan & Versturen</span>
+    </button>
+  </div>
+ 
+</main>
+ 
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toastIcon">✅</span>
+  <span id="toastMsg">OK</span>
+</div>
+ 
+<script>
+/* ══════════════════════════════════════════
+   TRANSLATIONS
+══════════════════════════════════════════ */
+const LANGS = {
+  nl: {
+    flag:'🇧🇪', code:'NL',
+    serial_connect:'USB Verbinden', serial_disconnect:'USB Verbreek', serial_connecting:'Verbinden…',
+    connected_msg:'Verbonden met ESP32-S3!', disconnected_msg:'USB verbinding verbroken',
+    no_serial:'Web Serial niet ondersteund. Gebruik Chrome of Edge.',
+    send_config:'Configuratie Opslaan & Versturen',
+    send_config_ok:'Configuratie verstuurd!',
+    send_config_fail:'Verbind eerst via USB.',
+    send_color:'Stuur kleur',
+    color_sent:'LED kleur verstuurd!',
+    sec_knobs:'Draaiknoppen — Potentiometers',
+    sec_btns:'Aanraaktoetsen — TTP223',
+    sec_led:'LED Strip & OLED',
+    oled_time:'⏱ Tijd:',
+    oled_bat:'🔋 Batterij:',
+    oled_hint:'↑ Live preview van het OLED scherm op je ESP32',
+    knob_labels:['Knop 1','Knop 2','Knop 3'],
+    btn_labels:['Touch 1','Touch 2','Touch 3'],
+    knob_funcs:[
+      {label:'🔊 Volume PC', key:'vol'},
+      {label:'💡 Helderheid PC', key:'bright'},
+      {label:'🔎 In/uitzoomen', key:'zoom'},
+      {label:'🎙 Mic volume', key:'micvol'},
+      {label:'🌈 LED Kleur', key:'ledcol'},
+    ],
+    btn_funcs:[
+      {label:'🔇 Volume muten', key:'mute'},
+      {label:'🎙 Mic muten', key:'micmute'},
+      {label:'📸 Screenshot', key:'screenshot'},
+      {label:'🌐 Website openen', key:'url'},
+      {label:'⏯ Play/Stop video', key:'playstop'},
+      {label:'⌨️ Sneltoets', key:'hotkey'},
+    ],
+    url_placeholder:'https://...',
+    hotkey_hint:'Druk toetsen in (bijv. Ctrl+C)',
+    touch_hint:'Klik om te simuleren',
+  },
+  fr: {
+    flag:'🇫🇷', code:'FR',
+    serial_connect:'Connecter USB', serial_disconnect:'Déconnecter', serial_connecting:'Connexion…',
+    connected_msg:'Connecté à l\'ESP32-S3!', disconnected_msg:'Connexion USB perdue',
+    no_serial:'Web Serial non supporté. Utilisez Chrome ou Edge.',
+    send_config:'Enregistrer & Envoyer la Config',
+    send_config_ok:'Configuration envoyée!',
+    send_config_fail:'Connectez d\'abord via USB.',
+    send_color:'Envoyer couleur',
+    color_sent:'Couleur LED envoyée!',
+    sec_knobs:'Boutons rotatifs — Potentiomètres',
+    sec_btns:'Boutons tactiles — TTP223',
+    sec_led:'Bandeau LED & OLED',
+    oled_time:'⏱ Heure:',
+    oled_bat:'🔋 Batterie:',
+    oled_hint:'↑ Aperçu en direct de l\'écran OLED de l\'ESP32',
+    knob_labels:['Bouton 1','Bouton 2','Bouton 3'],
+    btn_labels:['Touch 1','Touch 2','Touch 3'],
+    knob_funcs:[
+      {label:'🔊 Volume PC', key:'vol'},
+      {label:'💡 Luminosité PC', key:'bright'},
+      {label:'🔎 Zoom', key:'zoom'},
+      {label:'🎙 Volume Micro', key:'micvol'},
+      {label:'🌈 Couleur LED', key:'ledcol'},
+    ],
+    btn_funcs:[
+      {label:'🔇 Couper son', key:'mute'},
+      {label:'🎙 Couper micro', key:'micmute'},
+      {label:'📸 Capture écran', key:'screenshot'},
+      {label:'🌐 Ouvrir site', key:'url'},
+      {label:'⏯ Play/Stop vidéo', key:'playstop'},
+      {label:'⌨️ Raccourci', key:'hotkey'},
+    ],
+    url_placeholder:'https://...',
+    hotkey_hint:'Appuyez sur les touches (ex: Ctrl+C)',
+    touch_hint:'Cliquer pour simuler',
+  },
+  en: {
+    flag:'🇬🇧', code:'EN',
+    serial_connect:'Connect USB', serial_disconnect:'Disconnect', serial_connecting:'Connecting…',
+    connected_msg:'Connected to ESP32-S3!', disconnected_msg:'USB connection lost',
+    no_serial:'Web Serial not supported. Use Chrome or Edge.',
+    send_config:'Save & Send Configuration',
+    send_config_ok:'Configuration sent!',
+    send_config_fail:'Connect via USB first.',
+    send_color:'Send color',
+    color_sent:'LED color sent!',
+    sec_knobs:'Knobs — Potentiometers',
+    sec_btns:'Touch Buttons — TTP223',
+    sec_led:'LED Strip & OLED',
+    oled_time:'⏱ Time:',
+    oled_bat:'🔋 Battery:',
+    oled_hint:'↑ Live preview of the ESP32 OLED screen',
+    knob_labels:['Knob 1','Knob 2','Knob 3'],
+    btn_labels:['Button 1','Button 2','Button 3'],
+    knob_funcs:[
+      {label:'🔊 PC Volume', key:'vol'},
+      {label:'💡 PC Brightness', key:'bright'},
+      {label:'🔎 Zoom In/Out', key:'zoom'},
+      {label:'🎙 Mic Volume', key:'micvol'},
+      {label:'🌈 LED Color', key:'ledcol'},
+    ],
+    btn_funcs:[
+      {label:'🔇 Mute Volume', key:'mute'},
+      {label:'🎙 Mute Mic', key:'micmute'},
+      {label:'📸 Screenshot', key:'screenshot'},
+      {label:'🌐 Open Website', key:'url'},
+      {label:'⏯ Play/Stop Video', key:'playstop'},
+      {label:'⌨️ Hotkey', key:'hotkey'},
+    ],
+    url_placeholder:'https://...',
+    hotkey_hint:'Press keys (e.g. Ctrl+C)',
+    touch_hint:'Click to simulate',
+  },
+  de: {
+    flag:'🇩🇪', code:'DE',
+    serial_connect:'USB Verbinden', serial_disconnect:'Trennen', serial_connecting:'Verbinde…',
+    connected_msg:'Mit ESP32-S3 verbunden!', disconnected_msg:'USB Verbindung getrennt',
+    no_serial:'Web Serial nicht unterstützt. Chrome oder Edge verwenden.',
+    send_config:'Konfiguration Speichern & Senden',
+    send_config_ok:'Konfiguration gesendet!',
+    send_config_fail:'Erst per USB verbinden.',
+    send_color:'Farbe senden',
+    color_sent:'LED Farbe gesendet!',
+    sec_knobs:'Drehknöpfe — Potentiometer',
+    sec_btns:'Berührungsknöpfe — TTP223',
+    sec_led:'LED-Streifen & OLED',
+    oled_time:'⏱ Zeit:',
+    oled_bat:'🔋 Akku:',
+    oled_hint:'↑ Live-Vorschau des ESP32 OLED-Bildschirms',
+    knob_labels:['Knopf 1','Knopf 2','Knopf 3'],
+    btn_labels:['Touch 1','Touch 2','Touch 3'],
+    knob_funcs:[
+      {label:'🔊 PC Lautstärke', key:'vol'},
+      {label:'💡 PC Helligkeit', key:'bright'},
+      {label:'🔎 Zoom', key:'zoom'},
+      {label:'🎙 Mikro Lautstärke', key:'micvol'},
+      {label:'🌈 LED Farbe', key:'ledcol'},
+    ],
+    btn_funcs:[
+      {label:'🔇 Ton stumm', key:'mute'},
+      {label:'🎙 Mikro stumm', key:'micmute'},
+      {label:'📸 Screenshot', key:'screenshot'},
+      {label:'🌐 Website öffnen', key:'url'},
+      {label:'⏯ Video Play/Stop', key:'playstop'},
+      {label:'⌨️ Tastenkürzel', key:'hotkey'},
+    ],
+    url_placeholder:'https://...',
+    hotkey_hint:'Tasten drücken (z.B. Strg+C)',
+    touch_hint:'Klicken zum Simulieren',
+  }
+};
+ 
+/* ══════════════════════════════════════════
+   STATE
+══════════════════════════════════════════ */
+let lang = localStorage.getItem('df_lang') || 'nl';
+let serialPort = null, serialWriter = null, serialReading = false;
+let isConnected = false;
+let battery = null;
+let ledRGB = JSON.parse(localStorage.getItem('df_led') || '{"r":0,"g":212,"b":255}');
+let ledBrightness = parseInt(localStorage.getItem('df_bright') || '180');
+let knobFuncs = JSON.parse(localStorage.getItem('df_kf') || '[0,1,2]');
+let knobVals  = JSON.parse(localStorage.getItem('df_kv') || '[50,50,50]');
+let btnFuncs  = JSON.parse(localStorage.getItem('df_bf') || '[0,1,2]');
+let btnUrls   = JSON.parse(localStorage.getItem('df_bu') || '["","",""]');
+let btnHotkeys = JSON.parse(localStorage.getItem('df_bh') || '["","",""]');
+let btnPressed = [false,false,false];
+let ledBlinkInterval = null;
+let ledTempBright = null, ledTempTimeout = null;
+ 
+/* ══════════════════════════════════════════
+   INIT
+══════════════════════════════════════════ */
+window.addEventListener('load', () => {
+  applyLang();
+  buildKnobs();
+  buildTouchButtons();
+  buildLEDStrip(16);
+  drawColorWheel();
+  setColor(ledRGB.r, ledRGB.g, ledRGB.b, false);
+  document.getElementById('brightnessSlider').value = ledBrightness;
+  document.getElementById('brightnessVal').textContent = ledBrightness;
+  startClock();
+  renderOLED();
+  updateLEDStrip();
+});
+ 
+/* ══════════════════════════════════════════
+   LANGUAGE
+══════════════════════════════════════════ */
+function toggleLangMenu() {
+  document.getElementById('langMenu').classList.toggle('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.lang-wrap')) document.getElementById('langMenu').classList.remove('open');
+});
+function setLang(l) {
+  lang = l;
+  localStorage.setItem('df_lang', l);
+  const L = LANGS[l];
+  document.getElementById('langFlag').textContent = L.flag;
+  document.getElementById('langCode').textContent = L.code;
+  document.querySelectorAll('.lang-option').forEach((o,i) => {
+    const keys = ['nl','fr','en','de'];
+    o.classList.toggle('active', keys[i] === l);
+  });
+  document.getElementById('langMenu').classList.remove('open');
+  applyLang();
+  buildKnobs();
+  buildTouchButtons();
+  renderOLED();
+}
+function applyLang() {
+  const L = LANGS[lang];
+  document.getElementById('serialBtnText').textContent = isConnected ? L.serial_disconnect : L.serial_connect;
+  document.getElementById('sec_knobs').textContent = L.sec_knobs;
+  document.getElementById('sec_btns').textContent = L.sec_btns;
+  document.getElementById('sec_led').textContent = L.sec_led;
+  document.querySelectorAll('[data-key]').forEach(el => {
+    const k = el.getAttribute('data-key');
+    if (L[k]) el.textContent = L[k];
+  });
+  const btn = document.getElementById('sendConfigBtn');
+  btn.querySelector('[data-key=send_config]').textContent = L.send_config;
+  document.querySelector('[data-key=send_color]').textContent = L.send_color;
+  document.getElementById('langFlag').textContent = L.flag;
+  document.getElementById('langCode').textContent = L.code;
+}
+const L = () => LANGS[lang];
+ 
+/* ══════════════════════════════════════════
+   WEB SERIAL
+══════════════════════════════════════════ */
+async function handleSerial() {
+  if (isConnected) { disconnectSerial(); return; }
+  if (!('serial' in navigator)) { toast(L().no_serial, 'error'); return; }
+  const btn = document.getElementById('serialBtn');
+  btn.classList.add('connecting');
+  document.getElementById('serialBtnText').textContent = L().serial_connecting;
+  try {
+    serialPort = await navigator.serial.requestPort({ filters: [] });
+    await serialPort.open({ baudRate: 115200 });
+    serialWriter = serialPort.writable.getWriter();
+    setConnected(true);
+    toast(L().connected_msg, 'success');
+    readLoop();
+  } catch(e) {
+    btn.classList.remove('connecting');
+    document.getElementById('serialBtnText').textContent = L().serial_connect;
+    if (e.name !== 'NotFoundError') toast(e.message, 'error');
+  }
+}
+async function disconnectSerial() {
+  serialReading = false;
+  if (serialWriter) { try { serialWriter.releaseLock(); } catch(e){} serialWriter = null; }
+  if (serialPort) { try { await serialPort.close(); } catch(e){} serialPort = null; }
+  setConnected(false);
+  toast(L().disconnected_msg, 'info');
+}
+async function readLoop() {
+  serialReading = true;
+  const reader = serialPort.readable.getReader();
+  const decoder = new TextDecoder();
+  let buf = '';
+  try {
+    while (serialReading) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value);
+      let nl;
+      while ((nl = buf.indexOf('\n')) !== -1) {
+        const line = buf.slice(0, nl).trim();
+        buf = buf.slice(nl + 1);
+        if (line) parseSerial(line);
+      }
+    }
+  } catch(e) { if (serialReading) { setConnected(false); toast(L().disconnected_msg, 'error'); } }
+  finally { reader.releaseLock(); }
+}
+function parseSerial(line) {
+  try {
+    const msg = JSON.parse(line);
+    if (msg.bat !== undefined) updateBattery(msg.bat);
+    if (msg.knob !== undefined) {
+      knobVals[msg.knob] = msg.val;
+      localStorage.setItem('df_kv', JSON.stringify(knobVals));
+      updateKnobUI(msg.knob, msg.val);
+      ledTempBright = msg.val / 100;
+      flashLEDTemp();
+    }
+    if (msg.touch !== undefined) simulateTouch(msg.touch, msg.pressed);
+    if (msg.log) document.getElementById('lastLog').textContent = msg.log;
+  } catch(e) {}
+}
+async function serialSend(obj) {
+  if (!serialWriter) return false;
+  try {
+    const data = new TextEncoder().encode(JSON.stringify(obj) + '\n');
+    await serialWriter.write(data);
+    return true;
+  } catch(e) { return false; }
+}
+function setConnected(v) {
+  isConnected = v;
+  const btn = document.getElementById('serialBtn');
+  btn.classList.remove('connecting');
+  btn.classList.toggle('connected', v);
+  document.getElementById('serialBtnText').textContent = v ? L().serial_disconnect : L().serial_connect;
+  document.getElementById('statusStrip').classList.toggle('visible', v);
+  if (!v) updateBattery(null);
+}
+async function sendFullConfig() {
+  const cfg = {
+    type: 'config',
+    knob_funcs: knobFuncs,
+    knob_vals: knobVals,
+    btn_funcs: btnFuncs,
+    btn_urls: btnUrls,
+    btn_hotkeys: btnHotkeys,
+    led: ledRGB,
+    brightness: ledBrightness,
+  };
+  const ok = await serialSend(cfg);
+  if (ok) { toast(L().send_config_ok, 'success'); saveAll(); }
+  else toast(L().send_config_fail, 'error');
+}
+function saveAll() {
+  localStorage.setItem('df_kf', JSON.stringify(knobFuncs));
+  localStorage.setItem('df_kv', JSON.stringify(knobVals));
+  localStorage.setItem('df_bf', JSON.stringify(btnFuncs));
+  localStorage.setItem('df_bu', JSON.stringify(btnUrls));
+  localStorage.setItem('df_bh', JSON.stringify(btnHotkeys));
+  localStorage.setItem('df_led', JSON.stringify(ledRGB));
+  localStorage.setItem('df_bright', ledBrightness);
+}
+ 
+/* ══════════════════════════════════════════
+   BATTERY & CLOCK
+══════════════════════════════════════════ */
+function updateBattery(pct) {
+  battery = pct;
+  const chip = document.getElementById('batChip');
+  const span = document.getElementById('batPct');
+  const od = document.getElementById('oledBatDisplay');
+  if (pct === null) { span.textContent = '—'; od.textContent = '--%'; chip.className='status-chip bat-ok'; }
+  else {
+    span.textContent = pct;
+    od.textContent = pct + '%';
+    chip.className = 'status-chip ' + (pct >= 100 ? 'bat-full' : pct <= 10 ? 'bat-low' : 'bat-ok');
+    handleBatteryLED(pct);
+  }
+  renderOLED();
+}
+function handleBatteryLED(pct) {
+  if (ledBlinkInterval) { clearInterval(ledBlinkInterval); ledBlinkInterval = null; }
+  if (pct >= 100) { setAllLEDs(0, 232, 135, 1); return; }
+  if (pct <= 10) {
+    let on = true;
+    ledBlinkInterval = setInterval(() => {
+      if (on) setAllLEDs(255, 0, 0, 1); else setAllLEDs(10, 10, 10, 0.1);
+      on = !on;
+    }, 500);
+  }
+}
+function startClock() {
+  const tick = () => {
+    const t = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    document.getElementById('timeVal').textContent = t;
+    document.getElementById('oledTimeDisplay').textContent = t;
+    renderOLED();
+  };
+  tick();
+  setInterval(tick, 10000);
+}
+ 
+/* ══════════════════════════════════════════
+   KNOBS
+══════════════════════════════════════════ */
+function buildKnobs() {
+  const grid = document.getElementById('knobsGrid');
+  grid.innerHTML = '';
+  const labels = L().knob_labels;
+  const funcs  = L().knob_funcs;
+  for (let i = 0; i < 3; i++) {
+    const el = document.createElement('div');
+    el.className = 'knob-card';
+    el.id = 'kc_' + i;
+    const pct = knobVals[i];
+    const deg = pctToDeg(pct);
+    el.innerHTML = `
+      <div class="knob-label">${labels[i]}</div>
+      <div class="knob-ring-wrap" id="krw_${i}">
+        <svg class="knob-ring-svg" viewBox="0 0 88 88" width="88" height="88">
+          <circle cx="44" cy="44" r="38" fill="none" stroke="#1a2235" stroke-width="5"/>
+          <circle cx="44" cy="44" r="38" fill="none" stroke="var(--acc)" stroke-width="5"
+            stroke-linecap="round" stroke-dasharray="239.4"
+            stroke-dashoffset="${239.4 - (239.4 * pct / 100)}"
+            transform="rotate(-90 44 44)" id="karc_${i}"
+            style="transition:stroke-dashoffset .15s;"/>
+        </svg>
+        <div class="knob-body" id="kb_${i}" data-i="${i}">${knobFuncEmoji(knobFuncs[i])}</div>
+      </div>
+      <div class="knob-pct" id="kpct_${i}">${pct}%</div>
+      <select class="knob-select" id="ksel_${i}" onchange="knobFuncChange(${i},this.value)">
+        ${funcs.map((f,j) => `<option value="${j}" ${knobFuncs[i]==j?'selected':''}>${f.label}</option>`).join('')}
+      </select>`;
+    grid.appendChild(el);
+    setupKnobDrag(i);
+  }
+}
+function pctToDeg(pct) { return (pct / 100) * 270 - 135; }
+function knobFuncEmoji(idx) {
+  return ['🔊','💡','🔎','🎙','🌈'][idx] || '⚙️';
+}
+function knobFuncChange(i, val) {
+  knobFuncs[i] = parseInt(val);
+  localStorage.setItem('df_kf', JSON.stringify(knobFuncs));
+  const kb = document.getElementById('kb_' + i);
+  if (kb) kb.textContent = knobFuncEmoji(knobFuncs[i]);
+  renderOLED();
+}
+function updateKnobUI(i, pct) {
+  const arc = document.getElementById('karc_' + i);
+  const pctEl = document.getElementById('kpct_' + i);
+  if (arc) arc.setAttribute('stroke-dashoffset', 239.4 - (239.4 * pct / 100));
+  if (pctEl) pctEl.textContent = pct + '%';
+  const card = document.getElementById('kc_' + i);
+  if (card) card.classList.toggle('active', pct > 0);
+}
+function setupKnobDrag(i) {
+  const kb = document.getElementById('kb_' + i);
+  if (!kb) return;
+  let startY, startVal;
+  kb.addEventListener('mousedown', e => {
+    startY = e.clientY; startVal = knobVals[i];
+    const move = ev => {
+      const delta = Math.round((startY - ev.clientY) / 1.5);
+      const v = Math.max(0, Math.min(100, startVal + delta));
+      knobVals[i] = v;
+      updateKnobUI(i, v);
+      ledTempBright = v / 100;
+      flashLEDTemp();
+    };
+    const up = () => {
+      document.removeEventListener('mousemove', move);
+      document.removeEventListener('mouseup', up);
+      localStorage.setItem('df_kv', JSON.stringify(knobVals));
+    };
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
+  });
+  // scroll wheel
+  kb.addEventListener('wheel', e => {
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 5 : -5;
+    knobVals[i] = Math.max(0, Math.min(100, knobVals[i] + delta));
+    updateKnobUI(i, knobVals[i]);
+    ledTempBright = knobVals[i] / 100;
+    flashLEDTemp();
+    localStorage.setItem('df_kv', JSON.stringify(knobVals));
+  }, { passive: false });
+}
+ 
+/* ══════════════════════════════════════════
+   TOUCH BUTTONS
+══════════════════════════════════════════ */
+function buildTouchButtons() {
+  const grid = document.getElementById('touchGrid');
+  grid.innerHTML = '';
+  const labels = L().btn_labels;
+  const funcs  = L().btn_funcs;
+  for (let i = 0; i < 3; i++) {
+    const el = document.createElement('div');
+    el.className = 'touch-card';
+    el.id = 'tc_' + i;
+    el.innerHTML = `
+      <div class="knob-label">${labels[i]}</div>
+      <div class="touch-icon-wrap" id="ti_${i}">${btnFuncEmoji(btnFuncs[i])}</div>
+      <select class="touch-select" id="tsel_${i}" onchange="btnFuncChange(${i},this.value)"
+        onclick="event.stopPropagation()">
+        ${funcs.map((f,j) => `<option value="${j}" ${btnFuncs[i]==j?'selected':''}>${f.label}</option>`).join('')}
+      </select>
+      <div class="url-field ${btnFuncs[i]==3?'visible':''}" id="turlf_${i}">
+        <input class="url-input" type="url" placeholder="${L().url_placeholder}"
+          value="${btnUrls[i]||''}" id="turl_${i}"
+          oninput="urlChange(${i},this.value)" onclick="event.stopPropagation()">
+      </div>
+      <div class="hotkey-field ${btnFuncs[i]==5?'visible':''}" id="thkf_${i}">
+        <input class="hotkey-input" type="text" placeholder="${L().hotkey_hint}"
+          value="${btnHotkeys[i]||''}" id="thk_${i}" readonly
+          onclick="event.stopPropagation()" onkeydown="captureHotkey(event,${i})">
+      </div>`;
+    el.addEventListener('mousedown', e => {
+      if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+      simulateTouch(i, true);
+    });
+    el.addEventListener('mouseup', e => {
+      if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+      simulateTouch(i, false);
+    });
+    el.addEventListener('mouseleave', () => { if (btnPressed[i]) simulateTouch(i, false); });
+    grid.appendChild(el);
+  }
+}
+function btnFuncEmoji(idx) {
+  return ['🔇','🎙','📸','🌐','⏯','⌨️'][idx] || '⚙️';
+}
+function btnFuncChange(i, val) {
+  btnFuncs[i] = parseInt(val);
+  localStorage.setItem('df_bf', JSON.stringify(btnFuncs));
+  const icon = document.getElementById('ti_' + i);
+  if (icon) icon.textContent = btnFuncEmoji(btnFuncs[i]);
+  const urf = document.getElementById('turlf_' + i);
+  if (urf) urf.classList.toggle('visible', btnFuncs[i] === 3);
+  const hkf = document.getElementById('thkf_' + i);
+  if (hkf) hkf.classList.toggle('visible', btnFuncs[i] === 5);
+  renderOLED();
+}
+function urlChange(i, val) {
+  btnUrls[i] = val;
+  localStorage.setItem('df_bu', JSON.stringify(btnUrls));
+}
+function captureHotkey(e, i) {
+  e.preventDefault();
+  const parts = [];
+  if (e.ctrlKey) parts.push('Ctrl');
+  if (e.shiftKey) parts.push('Shift');
+  if (e.altKey) parts.push('Alt');
+  if (e.metaKey) parts.push('Meta');
+  const key = e.key;
+  if (!['Control','Shift','Alt','Meta'].includes(key)) parts.push(key.toUpperCase());
+  const combo = parts.join('+');
+  btnHotkeys[i] = combo;
+  const inp = document.getElementById('thk_' + i);
+  if (inp) inp.value = combo;
+  localStorage.setItem('df_bh', JSON.stringify(btnHotkeys));
+}
+function simulateTouch(i, pressed) {
+  btnPressed[i] = pressed;
+  const card = document.getElementById('tc_' + i);
+  if (card) card.classList.toggle('pressed', pressed);
+  if (pressed) setAllLEDs(255, 0, 0, 1);
+  else updateLEDStrip();
+  renderOLED();
+}
+ 
+/* ══════════════════════════════════════════
+   COLOR WHEEL
+══════════════════════════════════════════ */
+function drawColorWheel() {
+  const c = document.getElementById('colorWheel');
+  const ctx = c.getContext('2d');
+  const cx = c.width/2, cy = c.height/2, r = cx - 2;
+  for (let a = 0; a < 360; a++) {
+    const start = (a - 0.5) * Math.PI / 180;
+    const end   = (a + 1.5) * Math.PI / 180;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0,   `hsla(${a},0%,100%,1)`);
+    g.addColorStop(0.5, `hsla(${a},100%,50%,1)`);
+    g.addColorStop(1,   `hsla(${a},100%,20%,1)`);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.closePath();
+    ctx.fillStyle = g;
+    ctx.fill();
+  }
+  const pick = e => {
+    const rect = c.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (c.width / rect.width);
+    const y = (e.clientY - rect.top)  * (c.height / rect.height);
+    const dist = Math.hypot(x - cx, y - cy);
+    if (dist > r + 4) return;
+    const d = ctx.getImageData(~~x, ~~y, 1, 1).data;
+    setColor(d[0], d[1], d[2], true);
+    document.getElementById('wheelCursor').style.left = x + 'px';
+    document.getElementById('wheelCursor').style.top  = y + 'px';
+  };
+  c.addEventListener('click', pick);
+  c.addEventListener('mousemove', e => { if (e.buttons) pick(e); });
+}
+function setColor(r, g, b, save) {
+  ledRGB = {r, g, b};
+  const hex = toHex(r, g, b);
+  document.getElementById('colorSwatch').style.background = hex;
+  document.getElementById('colorHex').textContent = hex.toUpperCase();
+  if (save) { localStorage.setItem('df_led', JSON.stringify(ledRGB)); updateLEDStrip(); }
+}
+async function sendLedColor() {
+  saveAll();
+  const ok = await serialSend({type:'led', r:ledRGB.r, g:ledRGB.g, b:ledRGB.b, brightness:ledBrightness});
+  if (ok) toast(L().color_sent, 'success');
+  else { updateLEDStrip(); toast(L().color_sent + ' (local)', 'info'); }
+}
+function updateBrightness(v) {
+  ledBrightness = parseInt(v);
+  document.getElementById('brightnessVal').textContent = v;
+  localStorage.setItem('df_bright', ledBrightness);
+  updateLEDStrip();
+}
+ 
+/* ══════════════════════════════════════════
+   LED STRIP PREVIEW
+══════════════════════════════════════════ */
+function buildLEDStrip(n) {
+  const strip = document.getElementById('ledStripPreview');
+  strip.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('div');
+    d.className = 'led-px';
+    d.id = 'lp_' + i;
+    strip.appendChild(d);
+  }
+  updateLEDStrip();
+}
+function updateLEDStrip() {
+  if (ledBlinkInterval) return;
+  const anyPressed = btnPressed.some(Boolean);
+  for (let i = 0; i < 16; i++) {
+    const d = document.getElementById('lp_' + i);
+    if (!d) continue;
+    let {r, g, b} = ledRGB;
+    let br = ledBrightness / 255;
+    if (anyPressed) { r=255; g=0; b=0; br=1; }
+    else if (ledTempBright !== null) { br = ledTempBright; }
+    r = Math.round(r * br); g = Math.round(g * br); b = Math.round(b * br);
+    const hex = toHex(r, g, b);
+    d.style.background = hex;
+    d.style.boxShadow = `0 0 6px ${hex}`;
+  }
+}
+function setAllLEDs(r, g, b, br) {
+  for (let i = 0; i < 16; i++) {
+    const d = document.getElementById('lp_' + i);
+    if (!d) continue;
+    const hex = toHex(Math.round(r*br), Math.round(g*br), Math.round(b*br));
+    d.style.background = hex;
+    d.style.boxShadow = `0 0 6px ${hex}`;
+  }
+}
+function flashLEDTemp() {
+  if (ledTempTimeout) clearTimeout(ledTempTimeout);
+  updateLEDStrip();
+  ledTempTimeout = setTimeout(() => { ledTempBright = null; updateLEDStrip(); }, 1200);
+}
+ 
+/* ══════════════════════════════════════════
+   OLED CANVAS
+══════════════════════════════════════════ */
+function renderOLED() {
+  const c = document.getElementById('oledCanvas');
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, 256, 128);
+ 
+  const W = (text, x, y) => { ctx.fillStyle='#fff'; ctx.fillText(text, x, y); };
+  const D = (text, x, y) => { ctx.fillStyle='#888'; ctx.fillText(text, x, y); };
+ 
+  // Time
+  ctx.font = 'bold 18px monospace';
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+  ctx.fillText(document.getElementById('oledTimeDisplay').textContent, 128, 18);
+ 
+  // Battery bar
+  const pct = battery !== null ? battery : 0;
+  ctx.font = '9px monospace'; ctx.textAlign = 'right';
+  ctx.fillStyle = battery !== null ? (pct <= 10 ? '#ff3b5c' : pct >= 100 ? '#00e887' : '#00d4ff') : '#444';
+  ctx.fillText(battery !== null ? pct+'%' : '--', 254, 11);
+  // bat rect
+  ctx.strokeStyle = '#444'; ctx.lineWidth = 1;
+  ctx.strokeRect(230, 3, 20, 9);
+  ctx.fillStyle = pct <= 10 ? '#ff3b5c' : pct >= 100 ? '#00e887' : '#00d4ff';
+  ctx.fillRect(231, 4, Math.round(18 * pct / 100), 7);
+ 
+  // Divider
+  ctx.fillStyle = '#222'; ctx.fillRect(0, 22, 256, 1);
+ 
+  // KNOB icons row
+  const knobEmojis = ['VOL','BRI','ZOM','MIC','LED'];
+  const knobIcons  = ['🔊','💡','🔎','🎙','🌈'];
+  ctx.font = '9px monospace'; ctx.textAlign = 'center';
+  for (let i = 0; i < 3; i++) {
+    const x = 30 + i * 64;
+    ctx.fillStyle = '#4a5878';
+    ctx.fillText(['K1','K2','K3'][i], x, 34);
+    ctx.fillStyle = '#00d4ff';
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText(knobEmojis[knobFuncs[i]] || '?', x, 45);
+    ctx.fillStyle = '#7a8aaa';
+    ctx.font = '8px monospace';
+    ctx.fillText(knobVals[i] + '%', x, 55);
+  }
+ 
+  // Divider
+  ctx.fillStyle = '#222'; ctx.fillRect(0, 59, 256, 1);
+ 
+  // BUTTON icons row
+  const btnEmojis = ['MUT','MMT','SCR','URL','VID','KEY'];
+  for (let i = 0; i < 3; i++) {
+    const x = 30 + i * 64;
+    ctx.fillStyle = btnPressed[i] ? '#ff3b5c' : '#4a5878';
+    ctx.font = '9px monospace';
+    ctx.fillText(['B1','B2','B3'][i], x, 72);
+    ctx.fillStyle = btnPressed[i] ? '#ff3b5c' : '#00d4ff';
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText(btnEmojis[btnFuncs[i]] || '?', x, 83);
+  }
+ 
+  // LED color swatch
+  ctx.fillStyle = toHex(ledRGB.r, ledRGB.g, ledRGB.b);
+  ctx.fillRect(200, 62, 48, 20);
+  ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+  ctx.strokeRect(200, 62, 48, 20);
+  ctx.fillStyle = '#666'; ctx.font = '7px monospace'; ctx.textAlign = 'center';
+  ctx.fillText('LED', 224, 92);
+ 
+  // Divider
+  ctx.fillStyle = '#222'; ctx.fillRect(0, 95, 256, 1);
+ 
+  // Bottom: connected status
+  ctx.fillStyle = isConnected ? '#00e887' : '#444';
+  ctx.font = '8px monospace'; ctx.textAlign = 'left';
+  ctx.fillText(isConnected ? '● SERIAL OK' : '○ NO SERIAL', 4, 107);
+  ctx.fillStyle = '#333'; ctx.textAlign = 'right';
+  ctx.fillText('DeckForge v1.0', 252, 107);
+ 
+  // BLE HID status
+  ctx.fillStyle = '#7c3aed';
+  ctx.font = '7px monospace'; ctx.textAlign = 'left';
+  ctx.fillText('BLE HID: PC →', 4, 120);
+  ctx.fillStyle = '#00d4ff';
+  ctx.textAlign = 'right';
+  ctx.fillText('VTI Torhout', 252, 120);
+}
+ 
+/* ══════════════════════════════════════════
+   UTILS
+══════════════════════════════════════════ */
+function toHex(r, g, b) {
+  return '#' + [r,g,b].map(v => Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0')).join('');
+}
+let toastTimer;
+function toast(msg, type='info') {
+  const el = document.getElementById('toast');
+  const icons = {success:'✅', error:'❌', info:'ℹ️'};
+  document.getElementById('toastIcon').textContent = icons[type] || 'ℹ️';
+  document.getElementById('toastMsg').textContent = msg;
+  el.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+</script>
+</body>
+</html>
+ 
